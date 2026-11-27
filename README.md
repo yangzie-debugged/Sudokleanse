@@ -1,2 +1,2 @@
-# KleansePy
+# Sudokleanse
 oop package cleaning category
