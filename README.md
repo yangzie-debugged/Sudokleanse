@@ -13,7 +13,7 @@ Project lead
 Module Development
 Jezel Maglasang (maglasang.jezel026@gmail.com)
 Responsible for the implementation of Scaler, MissingValueHandler, Encoder, and FeatureGenerator.
-French Joy G. Enopia
+French Joy G. Enopia (enopia.fj@gmail.com)
 Responsible for the implementation of DokuCleaner, PuzzleReport, core pipeline integration, and unit testing.
 Yesha R. Tagalongan (@gmail.com)
 Responsible for the creation and refinement of all user-facing documentation.
