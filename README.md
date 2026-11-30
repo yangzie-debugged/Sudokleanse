@@ -11,7 +11,7 @@ Project Lead & Core Architecture
 Rania Catherine Louise D. Row (row.rania02@gmail.com)
 Project lead
 Module Development
-NAME
+Jezel Maglasang (maglasang.jezel026@gmail.com)
 Responsible for the implementation of Scaler, MissingValueHandler, Encoder, and FeatureGenerator.
 NAME
 Responsible for the implementation of Scaler, MissingValueHandler, Encoder, and FeatureGenerator.
