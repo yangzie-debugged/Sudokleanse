@@ -8,20 +8,20 @@ class PuzzleReport:
         self,
         blanks_filled: int = 0,
         repeats_removed: int = 0,
-        misfits_fixed: int = 0,
+        anomaly_fixed: int = 0,
         problems_found: int = 0,
         problems_left: int = 0,
     ) -> None:
         self._blanks_filled: int = int(blanks_filled)
         self._repeats_removed: int = int(repeats_removed)
-        self._misfits_fixed: int = int(misfits_fixed)
+        self._anomaly_fixed: int = int(anomaly_fixed)
         self._problems_found: int = int(problems_found)
         self._problems_left: int = int(problems_left)
 
     @property
     def total_changes(self) -> int:
-        """Read-only total of blanks filled, repeats removed, and misfits fixed."""
-        return self._blanks_filled + self._repeats_removed + self._misfits_fixed
+        """Read-only total of blanks filled, repeats removed, and anomaly fixed."""
+        return self._blanks_filled + self._repeats_removed + self._anomaly_fixed
 
     def _get_status(self) -> str:
         """Determine the puzzle status tier based on remaining problems."""
@@ -39,7 +39,7 @@ class PuzzleReport:
         return {
             "blanks_filled": self._blanks_filled,
             "repeats_removed": self._repeats_removed,
-            "misfits_fixed": self._misfits_fixed,
+            "anomaly_fixed": self._anomaly_fixed,
             "total_changes": self.total_changes,
             "problems_found": self._problems_found,
             "problems_left": self._problems_left,
@@ -50,14 +50,14 @@ class PuzzleReport:
         return (
             f"Filled {self._blanks_filled} blanks | "
             f"Removed {self._repeats_removed} repeats | "
-            f"Fixed {self._misfits_fixed} misfits"
+            f"Fixed {self._anomaly_fixed} anomaly"
         )
 
     def __repr__(self) -> str:
         return (
             f"PuzzleReport(blanks_filled={self._blanks_filled}, "
             f"repeats_removed={self._repeats_removed}, "
-            f"misfits_fixed={self._misfits_fixed}, "
+            f"anomaly_fixed={self._anomaly_fixed}, "
             f"problems_found={self._problems_found}, "
             f"problems_left={self._problems_left})"
         )
