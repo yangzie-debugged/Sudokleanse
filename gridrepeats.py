@@ -1,7 +1,4 @@
-"""Duplicate row detection and removal for Sudokleanse."""
-
 import pandas as pd
-
 from .base import SudoCleaner
 
 
