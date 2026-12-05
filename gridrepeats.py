@@ -1,5 +1,5 @@
 import pandas as pd
-from base import SudoCleaner
+from .base import SudoCleaner
 
 
 class GridRepeats(SudoCleaner):
