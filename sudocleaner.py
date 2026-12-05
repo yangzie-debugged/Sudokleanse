@@ -6,7 +6,7 @@ import pandas as pd
 from .gridblanks import GridBlanks
 from .gridrepeats import GridRepeats
 from .gridanomaly import GridAnomaly
-from .report import PuzzleReport
+from .puzzlereport import PuzzleReport
 
 
 class DokuCleaner:
@@ -103,7 +103,7 @@ class DokuCleaner:
         self._report = PuzzleReport(
             blanks_filled=blanks_filled,
             repeats_removed=repeats_removed,
-            misfits_fixed=misfits_fixed,
+            anomaly_fixed=misfits_fixed,
             problems_found=problems_found,
             problems_left=problems_left,
         )
