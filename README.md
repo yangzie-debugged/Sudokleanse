@@ -243,7 +243,7 @@ Run the command from the project folder.
 
 ## Authors
 
-- Rania Catherine Louise D. Row: project lead and `SudoCleaner` base class
+- Rania Catherine Louise D. Row: project lead
 - Jezel Maglasang: `GridBlanks` (missing values)
 - Gian: `GridRepeats` (duplicate rows)
 - French Joy G. Enopia: `DokuCleaner`, `PuzzleReport`, pipeline integration and unit testing
