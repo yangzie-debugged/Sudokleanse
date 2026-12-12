@@ -1,4 +1,4 @@
-# Sudokleanse 🧩
+# Sudokleanse 
 
 **A data-cleaning library that solves messy pandas DataFrames like a Sudoku puzzle.**
 Sudokleanse fills the blanks, removes the repeats, and fixes the numbers that don't belong, then hands back a puzzle report that says how much it changed and whether the puzzle is **Solved**.
