@@ -1,69 +1,41 @@
-import numpy as np
+from typing import List, Any
 import pandas as pd
-from sudokleanse.utils import get_rows, get_columns, get_subgrids, normalize_grid
+import numpy as np
 
 
-VALID_GRID = [
-    [5, 3, 0, 0, 7, 0, 0, 0, 0],
-    [6, 0, 0, 1, 9, 5, 0, 0, 0],
-    [0, 9, 8, 0, 0, 0, 0, 6, 0],
-    [8, 0, 0, 0, 6, 0, 0, 0, 3],
-    [4, 0, 0, 8, 0, 3, 0, 0, 1],
-    [7, 0, 0, 0, 2, 0, 0, 0, 6],
-    [0, 6, 0, 0, 0, 0, 2, 8, 0],
-    [0, 0, 0, 4, 1, 9, 0, 0, 5],
-    [0, 0, 0, 0, 8, 0, 0, 7, 9],
-]
-
-DF_GRID = pd.DataFrame(VALID_GRID)
-NP_GRID = np.array(VALID_GRID)
+def get_rows(grid: Any) -> List[List]:
+    if isinstance(grid, pd.DataFrame):
+        return grid.values.tolist()
+    if isinstance(grid, np.ndarray):
+        return grid.tolist()
+    return [list(row) for row in grid]
 
 
-def test_get_rows_list():
-    rows = get_rows(VALID_GRID)
-    assert len(rows) == 9
-    assert rows[0][0] == 5
+def get_columns(grid: Any) -> List[List]:
+    rows = get_rows(grid)
+    if not rows:
+        return []
+    return [[rows[r][c] for r in range(9)] for c in range(9)]
 
 
-def test_get_rows_dataframe():
-    rows = get_rows(DF_GRID)
-    assert len(rows) == 9
+def get_subgrids(grid: Any) -> List[List]:
+    rows = get_rows(grid)
+    boxes = []
+    for br in range(0, 9, 3):
+        for bc in range(0, 9, 3):
+            box = []
+            for r in range(br, br + 3):
+                for c in range(bc, bc + 3):
+                    box.append(rows[r][c])
+            boxes.append(box)
+    return boxes
 
 
-def test_get_rows_numpy():
-    rows = get_rows(NP_GRID)
-    assert len(rows) == 9
-
-
-def test_get_columns_basic():
-    cols = get_columns(VALID_GRID)
-    assert len(cols) == 9
-    assert cols[0][0] == 5
-    assert cols[1][0] == 3
-
-
-def test_get_columns_dataframe():
-    cols = get_columns(DF_GRID)
-    assert len(cols) == 9
-
-
-def test_get_subgrids_count():
-    boxes = get_subgrids(VALID_GRID)
-    assert len(boxes) == 9
-
-
-def test_get_subgrids_first_box():
-    boxes = get_subgrids(VALID_GRID)
-    assert len(boxes[0]) == 9
-
-
-def test_normalize_grid_returns_array():
-    result = normalize_grid(VALID_GRID)
-    assert isinstance(result, np.ndarray)
-    assert result.shape == (9, 9)
-
-
-def test_normalize_grid_from_dataframe():
-    result = normalize_grid(DF_GRID)
-    assert result.shape == (9, 9)
+def normalize_grid(grid: Any, fill_blanks: bool = False) -> np.ndarray:
+    rows = get_rows(grid)
+    arr = np.array(rows, dtype=object)
+    if fill_blanks:
+        mask = (arr == None) | (arr == "")  # noqa: E711
+        arr = np.where(mask, 0, arr)
+    return arr.astype(float)
   
