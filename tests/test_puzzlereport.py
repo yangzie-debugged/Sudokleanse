@@ -7,21 +7,21 @@ class TestPuzzleReport(unittest.TestCase):
         self.report_solved = PuzzleReport(
             blanks_filled=5,
             repeats_removed=2,
-            misfits_fixed=3,
+            anomaly_fixed=3,
             problems_found=10,
             problems_left=0,
         )
         self.report_almost = PuzzleReport(
             blanks_filled=3,
             repeats_removed=2,
-            misfits_fixed=0,
+            anomaly_fixed=0,
             problems_found=10,
             problems_left=5,
         )
         self.report_needs_work = PuzzleReport(
             blanks_filled=1,
             repeats_removed=1,
-            misfits_fixed=0,
+            anomaly_fixed=0,
             problems_found=10,
             problems_left=8,
         )
@@ -39,13 +39,13 @@ class TestPuzzleReport(unittest.TestCase):
         output = str(self.report_solved)
         self.assertIn("Filled 5 blanks", output)
         self.assertIn("Removed 2 repeats", output)
-        self.assertIn("Fixed 3 misfits", output)
+        self.assertIn("Fixed 3 anomaly", output)
 
     def test_equality_and_less_than(self):
         duplicate_total_report = PuzzleReport(
             blanks_filled=4,
             repeats_removed=4,
-            misfits_fixed=2,
+            anomaly_fixed=2,
             problems_found=10,
             problems_left=0,
         )
@@ -53,5 +53,5 @@ class TestPuzzleReport(unittest.TestCase):
         self.assertLess(self.report_almost, self.report_solved)
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     unittest.main()
