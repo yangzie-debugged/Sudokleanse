@@ -1,6 +1,11 @@
+"""the scorecard that says what the pipeline changed."""
+
 from __future__ import annotations
 
+from functools import total_ordering
 
+
+@total_ordering
 class PuzzleReport:
     """Stores cleaning metrics and status for a Sudokleanse pipeline run."""
 
@@ -12,6 +17,15 @@ class PuzzleReport:
         problems_found: int = 0,
         problems_left: int = 0,
     ) -> None:
+        """Store the counts from one pipeline run.
+
+        Args:
+            blanks_filled: Blank cells that were filled or dropped.
+            repeats_removed: Repeated rows that were removed.
+            anomaly_fixed: Outlier values that were capped or removed.
+            problems_found: Problems counted before cleaning.
+            problems_left: Problems still left after cleaning.
+        """
         self._blanks_filled: int = int(blanks_filled)
         self._repeats_removed: int = int(repeats_removed)
         self._anomaly_fixed: int = int(anomaly_fixed)
@@ -47,6 +61,7 @@ class PuzzleReport:
         }
 
     def __str__(self) -> str:
+        """Return a short, readable one-line summary."""
         return (
             f"Filled {self._blanks_filled} blanks | "
             f"Removed {self._repeats_removed} repeats | "
@@ -54,6 +69,7 @@ class PuzzleReport:
         )
 
     def __repr__(self) -> str:
+        """Return a technical string that shows every stored count."""
         return (
             f"PuzzleReport(blanks_filled={self._blanks_filled}, "
             f"repeats_removed={self._repeats_removed}, "
@@ -63,11 +79,16 @@ class PuzzleReport:
         )
 
     def __eq__(self, other: object) -> bool:
+        """Return True if both reports made the same number of changes."""
         if not isinstance(other, PuzzleReport):
             return NotImplemented
         return self.total_changes == other.total_changes
 
     def __lt__(self, other: object) -> bool:
+        """Return True if this report made fewer changes than the other.
+
+        total_ordering fills in <=, > and >= from == and <.
+        """
         if not isinstance(other, PuzzleReport):
             return NotImplemented
         return self.total_changes < other.total_changes

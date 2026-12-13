@@ -1,8 +1,9 @@
+"""finds and fixes numbers that don't belong (outliers)."""
 import pandas as pd
 
 from .base import SudoCleaner
 
-"""GridAnomaly: finds and fixes numbers that don't belong (outliers)."""
+
 
 
 class GridAnomaly(SudoCleaner):
@@ -100,7 +101,7 @@ class GridAnomaly(SudoCleaner):
         return found
 
     def clean(self):
-        """Cap or remove the outliers, save the result in _data, and return it."""
+        """Cap or remove the outliers, save the result in _data, and return a copy."""
         bounds = self._bounds()
         cleaned = self._data.copy()
 
@@ -114,4 +115,4 @@ class GridAnomaly(SudoCleaner):
             cleaned = cleaned[~is_outlier]
 
         self._data = cleaned
-        return self._data
+        return self._data.copy()

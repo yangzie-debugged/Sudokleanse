@@ -1,11 +1,14 @@
+"""abstract parent class for all Sudokleanse cleaners"""
+
 from abc import ABC, abstractmethod
 import pandas as pd
+
 
 class SudoCleaner(ABC):
     """Parent class of all Sudokleanse cleaners.
 
-    It stores the dataset (the "puzzle") and gives every child class
-    (GridBlanks, GridRepeats, GridAnomaly) the same data handling,
+    It stores the dataset and gives every child class
+    (gridblanks, gridrepeats, gridanomaly) the same data handling,
     validation, and display methods.
 
     Attributes:
@@ -13,7 +16,7 @@ class SudoCleaner(ABC):
     """
 
     def __init__(self, data):
-        """create a cleaner with a validated copy of the data.
+        """Create a cleaner with a validated copy of the data.
 
         Args:
             data (pd.DataFrame): The dataset to clean.
@@ -23,7 +26,7 @@ class SudoCleaner(ABC):
         """
         self._data = self._validate(data)
 
-    # Validation (helper) 
+    # Validation (helper)
     @staticmethod
     def _validate(data):
         """Check that data is a DataFrame and return a copy of it."""
@@ -31,11 +34,15 @@ class SudoCleaner(ABC):
             raise TypeError("data must be a pandas DataFrame")
         return data.copy()
 
-    # encapsulation: accessor and setter 
+    # Encapsulation: accessor and setter
     @property
     def data(self):
-        """pd.DataFrame: Read-only access to the current data."""
-        return self._data
+        """pd.DataFrame: A copy of the current data.
+
+        It is a copy, so changing the returned DataFrame never changes
+        the data stored inside the cleaner.
+        """
+        return self._data.copy()
 
     def set_data(self, data):
         """Replace the stored data with a validated copy.
@@ -48,7 +55,7 @@ class SudoCleaner(ABC):
         """
         self._data = self._validate(data)
 
-    # Abstract methods (child classes must override) 
+    # Abstract methods (child classes must override)
     @abstractmethod
     def detect(self):
         """Find the problems in the data. Overridden by child classes."""
@@ -60,7 +67,7 @@ class SudoCleaner(ABC):
         Overridden by child classes.
         """
 
-    # Dunder methods 
+    # dunder methods
     def __repr__(self):
         """Return a technical string, e.g. GridBlanks(rows=100, cols=5)."""
         rows, cols = self._data.shape
