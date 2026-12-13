@@ -1,3 +1,5 @@
+"""the pipeline that runs every Sudokleanse cleaner in order."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -68,11 +70,16 @@ class DokuCleaner:
         return blanks, repeats, anomalies
 
     def run_all(self) -> pd.DataFrame:
-        """Detect initial problems, run all cleaners in order, and build the report."""
-        initial_df = self._missing_handler.data
+        """Detect initial problems, run all cleaners in order, and build the report.
 
+        Always starts from the original data, so calling it again gives
+        the same result and the same report.
+
+        Returns:
+            pd.DataFrame: The cleaned data (a new DataFrame).
+        """
         # 1. Count all problems before cleaning
-        init_blanks, init_repeats, init_anomalies = self._count_all_problems(initial_df)
+        init_blanks, init_repeats, init_anomalies = self._count_all_problems(self._original)
         problems_found = init_blanks + init_repeats + init_anomalies
 
         # 2. Step 1: Missing values
