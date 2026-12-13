@@ -1,11 +1,26 @@
-# Sudokleanse 
+<h1 align="center">Sudokleanse</h1>
 
-**A data-cleaning library that solves messy pandas DataFrames like a Sudoku puzzle.**
+<p align="center"><em>Fill the blanks. Remove the repeats. Fix the anomalies.</em></p>
+
+<p align="center">
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.9%2B-blue" alt="Python 3.9+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"></a>
+  <a href="https://github.com/yangzie-debugged/Sudokleanse/actions/workflows/tests.yml"><img src="https://github.com/yangzie-debugged/Sudokleanse/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+</p>
+
+<p align="center">
+  <a href="#installation">Install</a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#options">Options</a> &nbsp;·&nbsp;
+  <a href="#how-the-report-works">Report</a> &nbsp;·&nbsp;
+  <a href="#object-oriented-design">OOP design</a> &nbsp;·&nbsp;
+  <a href="#demo">Demo</a>
+</p>
+
+---
+
+**Data-cleaning library that solves messy pandas.df like a puzzle.**
 Sudokleanse fills the blanks, removes the repeats, and fixes the numbers that don't belong, then hands back a puzzle report that says how much it changed and whether the puzzle is **Solved**.
-
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-pytest-green)](sudokleanse/tests)
 
 ## Why Sudokleanse?
 
@@ -19,6 +34,7 @@ Raw data is rarely ready for analysis. It has empty cells, rows that appear twic
 | **Duplicate Row Removal** (`GridRepeats`) | Finds repeated rows across all columns or chosen columns and keeps the first or last copy. |
 | **Outlier Handling** (`GridAnomaly`) | Finds extreme numeric values with IQR or Z-score, then caps them or removes their rows. |
 | **One-Step Pipeline** (`DokuCleaner`) | Runs the three cleaners in order and passes the cleaned data from one to the next. |
+| **File Loading** (`load_data`) | Reads a `.csv`, `.tsv`, `.xlsx`, `.json` or `.parquet` file into a DataFrame. |
 | **Puzzle Report** (`PuzzleReport`) | Shows blanks filled, repeats removed and anomalies fixed, plus a "Solved", "Almost Solved" or "Needs Work" status. |
 
 ## Installation
@@ -28,10 +44,17 @@ Sudokleanse is not on PyPI yet, so install it from the repository:
 ```bash
 git clone https://github.com/yangzie-debugged/Sudokleanse.git
 cd Sudokleanse
-python -m pip install -r requirements.txt
+python -m pip install -e .
 ```
 
-It needs Python 3.9 or newer, plus `pandas` and `numpy`. Run your scripts and notebooks from the project folder so that `import sudokleanse` works.
+This installs `pandas` and `numpy` too, and lets you `import sudokleanse` from any folder. It needs Python 3.9 or newer.
+
+Once the package is published, this will become `pip install sudokleanse`.
+
+```python
+import sudokleanse
+print(sudokleanse.__version__)
+```
 
 ## Quick start
 
@@ -129,7 +152,9 @@ The report then gives the puzzle a status:
 | **Almost Solved** | Some problems remain, but at least half of them were fixed. |
 | **Needs Work** | Fewer than half of the problems were fixed. |
 
-`report.summary()` returns every count as a dictionary: `blanks_filled`, `repeats_removed`, `anomaly_fixed`, `total_changes`, `problems_found`, `problems_left` and `status`. Two reports can be compared with `==` and `<`, which compare their total changes.
+`run_all()` always starts from your original data, so running it again gives the same result and the same report. Every outlier that is found is capped or removed in that single pass, so outliers never count as "left"; blanks that could not be filled (such as text columns with `"mean"`) and repeats that remain do.
+
+`report.summary()` returns every count as a dictionary: `blanks_filled`, `repeats_removed`, `anomaly_fixed`, `total_changes`, `problems_found`, `problems_left` and `status`. Two reports can be compared with `==`, `<`, `<=`, `>` and `>=`, which compare their total changes.
 
 ## Object-oriented design
 
@@ -138,9 +163,9 @@ The report then gives the puzzle a status:
 | **Abstraction** | `SudoCleaner` is an abstract base class with abstract `detect()` and `clean()`. |
 | **Inheritance** | `GridBlanks`, `GridRepeats` and `GridAnomaly` inherit from `SudoCleaner`. |
 | **Polymorphism** | Each child overrides `detect()` and `clean()` for its own problem, yet all are called the same way. |
-| **Encapsulation** | Protected attributes such as `_data`, `_strategy`, `_keep` and `_method`, with validated setters and a read-only `data` property. |
+| **Encapsulation** | Protected attributes such as `_data`, `_strategy`, `_keep` and `_method`, with validated setters and a read-only `data` property that returns a copy. |
 | **Composition** | `DokuCleaner` *has a* `GridBlanks`, a `GridRepeats`, a `GridAnomaly` and a `PuzzleReport`. |
-| **Operator overloading** | `PuzzleReport` defines `__str__`, `__repr__`, `__eq__` and `__lt__`. `SudoCleaner` defines `__repr__` and `__len__`. |
+| **Operator overloading** | `PuzzleReport` defines `__str__`, `__repr__`, `__eq__` and `__lt__` (`@total_ordering` adds the other comparisons). `SudoCleaner` defines `__repr__` and `__len__`. |
 
 ### UML class diagram
 
@@ -213,16 +238,19 @@ classDiagram
 ```
 Sudokleanse/
 ├── sudokleanse/
-│   ├── __init__.py
+│   ├── __init__.py        # public API and __version__
 │   ├── base.py            # SudoCleaner (abstract base class)
 │   ├── gridblanks.py      # GridBlanks (missing values)
 │   ├── gridrepeats.py     # GridRepeats (duplicate rows)
 │   ├── gridanomaly.py     # GridAnomaly (outliers)
 │   ├── sudocleaner.py     # DokuCleaner (pipeline)
 │   ├── puzzlereport.py    # PuzzleReport (results and comparison)
-│   ├── utils.py           # helper module (currently empty)
-│   └── tests/             # pytest unit tests
+│   └── utils.py           # load_data() and 9x9 grid helpers
+├── tests/                 # pytest unit tests, one file per module
+├── .github/workflows/     # runs the tests on every push and pull request
 ├── demo.ipynb             # step-by-step demonstration
+├── pyproject.toml         # package settings and version source
+├── setup.py
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -230,16 +258,16 @@ Sudokleanse/
 
 ## Demo
 
-`demo.ipynb` walks through the whole library: building a messy dataset, using each cleaner on its own, running the `DokuCleaner` pipeline, reading the report, and checking input validation. It opens in Google Colab with the badge at the top of the notebook.
+`demo.ipynb` walks through the whole library: a messy dataset, each cleaner on its own (including IQR versus Z-score), the `DokuCleaner` pipeline, the report, a larger 1,000-row example, and the object-oriented design checks. It opens in Google Colab with the badge at the top of the notebook.
 
 ## Running the tests
 
 ```bash
 python -m pip install pytest
-python -m pytest sudokleanse/tests -v
+python -m pytest -v
 ```
 
-Run the command from the project folder.
+Run the command from the project folder. The tests live in `tests/`, one file per module.
 
 ## Authors
 
@@ -247,7 +275,7 @@ Run the command from the project folder.
 - Jezel Maglasang: `GridBlanks` (missing values)
 - Gian: `GridRepeats` (duplicate rows)
 - French Joy G. Enopia: `DokuCleaner`, `PuzzleReport`, pipeline integration and unit testing
-- Yesha R. Tagalongan: user-facing documentation
+- Yesha R. Tagalongan: documentation
 
 Created as an Object-Oriented Programming course project.
 
