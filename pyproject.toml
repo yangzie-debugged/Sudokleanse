@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "An OOP Python library that solves messy pandas datasets like a Sudoku puzzle."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = "MIT"
 authors = [
     { name = "Rania Catherine Louise D. Row", email = "row.rania02@gmail.com" },
     { name = "Jezel Maglasang", email = "maglasang.jezel026@gmail.com" },
@@ -32,7 +32,12 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/YOUR-USERNAME/sudokleanse"
+Homepage = "https://github.com/yangzie-debugged/sudokleanse"
+Repository = "https://github.com/yangzie-debugged/sudokleanse"
 
 [tool.setuptools.packages.find]
 include = ["sudokleanse*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
