@@ -34,6 +34,18 @@ class SudoCleaner(ABC):
             raise TypeError("data must be a pandas DataFrame")
         return data.copy()
 
+    def _check_columns(self, columns):
+        """Validate a list of column names to skip and return it as a tuple."""
+        if columns is None:
+            return ()
+        if isinstance(columns, str):
+            raise TypeError("exclude_columns must be a list of column names, not a string")
+        columns = tuple(columns)
+        missing = [col for col in columns if col not in self._data.columns]
+        if missing:
+            raise ValueError(f"Unknown column(s) in exclude_columns: {missing}")
+        return columns
+
     # Encapsulation: accessor and setter
     @property
     def data(self):
