@@ -24,7 +24,7 @@ class TestGridBlanks(unittest.TestCase):
 
     def test_init_default_strategy(self):
         cleaner = GridBlanks(self.df_numeric)
-        self.assertEqual(cleaner.strategy, "mean")
+        self.assertEqual(cleaner.strategy, "median")
 
     def test_init_case_insensitive_strategy(self):
         cleaner = GridBlanks(self.df_numeric, strategy="MEDIAN")
