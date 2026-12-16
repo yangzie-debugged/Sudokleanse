@@ -24,7 +24,7 @@ Sudokleanse fills the blanks, removes the repeats, and fixes the numbers that do
 
 ## Why Sudokleanse?
 
-Raw data is rarely ready for analysis. It has empty cells, rows that appear twice, and values that are clearly wrong, and cleaning them usually means writing the same pandas code again and again. Sudokleanse turns each problem into a small, reusable class. You load the DataFrame (the puzzle), and each cleaner fixes one kind of problem until the data is solved.
+Its rare for raw data to be ready for analysis. It has empty cells, rows that appear twice, and values that are clearly wrong, and cleaning them usually means writing the same pandas code again and again. Sudokleanse turns each problem into a small, reusable class. You load the DataFrame (the puzzle), and each cleaner fixes one kind of problem until the data is solved.
 
 ## Features
 
@@ -42,11 +42,7 @@ Raw data is rarely ready for analysis. It has empty cells, rows that appear twic
 Sudokleanse is not on PyPI yet, so install it from the repository:
 
 ```bash
-git clone https://github.com/yangzie-debugged/Sudokleanse.git
-cd Sudokleanse
-python -m pip install -e .
-# optional: Excel and Parquet support
-python -m pip install -e ".[excel,parquet]"
+pip install sudokleanse
 ```
 
 This installs `pandas` and `numpy` too, and lets you `import sudokleanse` from any folder. It needs Python 3.9 or newer.
@@ -147,7 +143,7 @@ Every cleaner has the same two steps: `detect()` shows what is wrong without cha
 
 `DokuCleaner` takes the same settings as `missing_strategy`, `duplicate_subset`, `duplicate_keep`, `outlier_method`, `outlier_threshold` `outlier_action` and `exclude_columns`. An invalid value raises a `ValueError`, and passing something that is not a DataFrame raises a `TypeError`.
 
-> **To know:** the `"mean"` and `"median"` strategies fill numeric columns only, so blanks in text columns stay blank. Use `"mode"` to fill those too. Outlier detection looks at numeric columns only.
+> **Good to know:** the `"mean"` and `"median"` strategies fill numeric columns only, so blanks in text columns stay blank. Use `"mode"` to fill those too. Outlier detection looks at numeric columns only.
 
 ## How the report works
 
