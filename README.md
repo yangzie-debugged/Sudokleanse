@@ -34,7 +34,7 @@ Raw data is rarely ready for analysis. It has empty cells, rows that appear twic
 | **Duplicate Row Removal** (`GridRepeats`) | Finds repeated rows across all columns or chosen columns and keeps the first or last copy. |
 | **Outlier Handling** (`GridAnomaly`) | Finds extreme numeric values with IQR or Z-score, then caps them or removes their rows. |
 | **One-Step Pipeline** (`DokuCleaner`) | Runs the three cleaners in order and passes the cleaned data from one to the next. |
-| **File Loading** (`load_data`) | Reads a `.csv`, `.tsv`, `.xlsx`, `.json` or `.parquet` file into a DataFrame. |
+| **File Loading** (`load_data`) | Reads a `.csv`, `.tsv`, `.tsv`, `.xlsx`, `.xls`, `.json` or `.parquet` file into a DataFrame. |
 | **Puzzle Report** (`PuzzleReport`) | Shows blanks filled, repeats removed and anomalies fixed, plus a "Solved", "Almost Solved" or "Needs Work" status. |
 
 ## Installation
@@ -45,6 +45,8 @@ Sudokleanse is not on PyPI yet, so install it from the repository:
 git clone https://github.com/yangzie-debugged/Sudokleanse.git
 cd Sudokleanse
 python -m pip install -e .
+# optional: Excel and Parquet support
+python -m pip install -e ".[excel,parquet]"
 ```
 
 This installs `pandas` and `numpy` too, and lets you `import sudokleanse` from any folder. It needs Python 3.9 or newer.
@@ -79,6 +81,7 @@ pipeline = DokuCleaner(
     missing_strategy="median",
     outlier_method="iqr",
     outlier_action="cap",
+    exclude_columns=["student_id"],  # never fill or cap IDs
 )
 cleaned = pipeline.run_all()
 print(cleaned.shape)
@@ -94,6 +97,15 @@ print(report.summary()["status"])
 ```
 
 `run_all()` returns a new, cleaned DataFrame. Your original DataFrame is never changed.
+
+### Try the sample data
+
+```python
+from sudokleanse import DokuCleaner, load_sample_data
+
+crime = load_sample_data()  # 230 rows, 21 columns
+cleaned = DokuCleaner(crime).run_all()
+```
 
 ### Use a single cleaner
 
@@ -125,16 +137,17 @@ Every cleaner has the same two steps: `detect()` shows what is wrong without cha
 
 | Class | Setting | Values | Default |
 |---|---|---|---|
-| `GridBlanks` | `strategy` | `"mean"`, `"median"`, `"mode"`, `"drop"` | `"mean"` |
+| `GridBlanks` | `strategy` | `"median"`, `"mean"`, `"mode"`, `"drop"` | `"median"` |
+| `GridBlanks`, `GridAnomaly` | `exclude_columns` | a list of column names to leave alone | `None` |
 | `GridRepeats` | `subset` | a list of column names, or `None` for all columns | `None` |
 | `GridRepeats` | `keep` | `"first"`, `"last"` | `"first"` |
 | `GridAnomaly` | `method` | `"iqr"`, `"zscore"` | `"iqr"` |
 | `GridAnomaly` | `threshold` | a number greater than 0 | `1.5` for IQR, `3` for Z-score |
 | `GridAnomaly` | `action` | `"cap"`, `"remove"` | `"cap"` |
 
-`DokuCleaner` takes the same settings as `missing_strategy`, `duplicate_subset`, `duplicate_keep`, `outlier_method`, `outlier_threshold` and `outlier_action`. An invalid value raises a `ValueError`, and passing something that is not a DataFrame raises a `TypeError`.
+`DokuCleaner` takes the same settings as `missing_strategy`, `duplicate_subset`, `duplicate_keep`, `outlier_method`, `outlier_threshold` `outlier_action` and `exclude_columns`. An invalid value raises a `ValueError`, and passing something that is not a DataFrame raises a `TypeError`.
 
-> **Good to know:** the `"mean"` and `"median"` strategies fill numeric columns only, so blanks in text columns stay blank. Use `"mode"` to fill those too. Outlier detection looks at numeric columns only.
+> **To know:** the `"mean"` and `"median"` strategies fill numeric columns only, so blanks in text columns stay blank. Use `"mode"` to fill those too. Outlier detection looks at numeric columns only.
 
 ## How the report works
 
@@ -152,7 +165,7 @@ The report then gives the puzzle a status:
 | **Almost Solved** | Some problems remain, but at least half of them were fixed. |
 | **Needs Work** | Fewer than half of the problems were fixed. |
 
-`run_all()` always starts from your original data, so running it again gives the same result and the same report. Every outlier that is found is capped or removed in that single pass, so outliers never count as "left"; blanks that could not be filled (such as text columns with `"mean"`) and repeats that remain do.
+`run_all()` always starts from your original data, so running it again gives the same result and the same report. Every outlier that is found is capped or removed in that single pass, so outliers never count as "left"; blanks that could not be filled (such as text columns with `"median"`) and repeats that remain do.
 
 `report.summary()` returns every count as a dictionary: `blanks_filled`, `repeats_removed`, `anomaly_fixed`, `total_changes`, `problems_found`, `problems_left` and `status`. Two reports can be compared with `==`, `<`, `<=`, `>` and `>=`, which compare their total changes.
 
@@ -245,12 +258,12 @@ Sudokleanse/
 │   ├── gridanomaly.py     # GridAnomaly (outliers)
 │   ├── sudocleaner.py     # DokuCleaner (pipeline)
 │   ├── puzzlereport.py    # PuzzleReport (results and comparison)
-│   └── utils.py           # load_data() and 9x9 grid helpers
+│   ├── utils.py           # load_data(), load_sample_data() and 9x9 grid helpers
+│   └── sample_data/       # crime_dataset.csv
 ├── tests/                 # pytest unit tests, one file per module
 ├── .github/workflows/     # runs the tests on every push and pull request
 ├── demo.ipynb             # step-by-step demonstration
 ├── pyproject.toml         # package settings and version source
-├── setup.py
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -258,12 +271,12 @@ Sudokleanse/
 
 ## Demo
 
-`demo.ipynb` walks through the whole library: a messy dataset, each cleaner on its own (including IQR versus Z-score), the `DokuCleaner` pipeline, the report, a larger 1,000-row example, and the object-oriented design checks. It opens in Google Colab with the badge at the top of the notebook.
+`demo.ipynb` walks through the whole library: messy dataset, each cleaner on its own (including IQR versus Z-score), the `DokuCleaner` pipeline, the report, a larger 1,000-row example, and the object-oriented design checks. It opens in Google Colab with the badge at the top of the notebook.
 
 ## Running the tests
 
 ```bash
-python -m pip install pytest
+python -m pip install -e ".[test]"
 python -m pytest -v
 ```
 
@@ -272,10 +285,10 @@ Run the command from the project folder. The tests live in `tests/`, one file pe
 ## Authors
 
 - Rania Catherine Louise D. Row: project lead
-- Jezel Maglasang: `GridBlanks` (missing values)
-- Gian: `GridRepeats` (duplicate rows)
-- French Joy G. Enopia: `DokuCleaner`, `PuzzleReport`, pipeline integration and unit testing
-- Yesha R. Tagalongan: documentation
+- Jezel P. Maglasang: `GridBlanks` `utils.py`, `sudocleaner.py`
+- Gian Falco A. Sicat: `Gridrepeats`,  `test_base.py`, `test_puzzlereport`
+- French Joy G. Enopia: `DokuCleaner`, `PuzzleReport`, `demonstration`
+- Yesha R. Tagalongan: `documentation`, `README.md`
 
 Created as an Object-Oriented Programming course project.
 
