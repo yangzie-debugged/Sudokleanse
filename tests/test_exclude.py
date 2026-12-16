@@ -21,7 +21,7 @@ def test_bad_exclude_columns(bad, error):
 
 
 def test_public_api():
-    assert sudokleanse.__version__ == "0.1.1"
+    assert sudokleanse.__version__ == "0.1.2"
     assert callable(sudokleanse.load_data)
 
 
