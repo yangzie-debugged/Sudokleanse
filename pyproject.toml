@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sudokleanse"
 dynamic = ["version"]
-description = "an OOP Python library for cleaning pandas DataFrames like solving a Sudoku puzzle."
+description = "an OOP Python library for cleaning pandas DataFrames like solving a Sudoku puzzle.."
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}
@@ -22,7 +22,6 @@ dependencies = [
     "pandas>=1.5.0",
     "numpy>=1.21.0",
 ]
-
 
 [project.urls]
 Homepage = "https://github.com/yangzie-debugged/Sudokleanse"
