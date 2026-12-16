@@ -5,7 +5,7 @@ with open("README.md", encoding="utf-8") as f:
 
 setup(
     name="sudokleanse",
-    version="0.1.2",
+    version="0.1.1",
     description="An OOP Python library that solves messy pandas datasets like a Sudoku puzzle.",
     long_description=long_description,
     long_description_content_type="text/markdown",
