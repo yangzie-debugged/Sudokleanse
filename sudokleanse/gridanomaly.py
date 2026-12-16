@@ -20,7 +20,8 @@ class GridAnomaly(SudoCleaner):
     _ACTIONS = ("cap", "remove")
     _DEFAULT_THRESHOLDS = {"iqr": 1.5, "zscore": 3}
 
-    def __init__(self, data, method="iqr", threshold=None, action="cap"):
+    def __init__(self, data, method="iqr", threshold=None, action="cap",
+                 exclude_columns=None):
         """Create a GridAnomaly cleaner.
 
         Args:
@@ -28,17 +29,19 @@ class GridAnomaly(SudoCleaner):
             method (str): "iqr" or "zscore".
             threshold (float): Cutoff greater than 0. None uses the default.
             action (str): "cap" or "remove".
+            exclude_columns (list): Columns to leave alone, such as IDs.
 
         Raises:
             TypeError: If data is not a DataFrame.
             ValueError: If method, threshold, or action is invalid.
         """
         super().__init__(data)
+        self._exclude = self._check_columns(exclude_columns)
         self.method = method
         self.threshold = threshold
         self.action = action
 
-    # ---------- Encapsulation: properties and setters ----------
+    # encapsulation: properties and setters 
     @property
     def method(self):
         """str: The detection method ("iqr" or "zscore")."""
@@ -74,12 +77,12 @@ class GridAnomaly(SudoCleaner):
             raise ValueError("action must be 'cap' or 'remove'")
         self._action = value
 
-    # ---------- Helper ----------
+    # ze helper
     def _bounds(self):
         """Return {column: (lower, upper)} for every numeric column."""
         bounds = {}
         numbers = self._data.select_dtypes(include="number")
-        for col in numbers.columns:
+        for col in numbers.columns.difference(self._exclude, sort=False):
             values = numbers[col]
             if self._method == "iqr":
                 q1, q3 = values.quantile(0.25), values.quantile(0.75)
@@ -91,7 +94,7 @@ class GridAnomaly(SudoCleaner):
                 bounds[col] = (mean - spread, mean + spread)
         return bounds
 
-    # ---------- Overridden methods (polymorphism) ----------
+    # overridden methods (polymorphism)
     def detect(self):
         """Return the outlier values found in each numeric column."""
         found = {}
