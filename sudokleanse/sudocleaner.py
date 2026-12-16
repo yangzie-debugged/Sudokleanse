@@ -17,18 +17,39 @@ class DokuCleaner:
     def __init__(
         self,
         data: pd.DataFrame,
-        missing_strategy: str = "mean",
+        missing_strategy: str = "median",
         duplicate_subset: list[str] | None = None,
         duplicate_keep: str = "first",
         outlier_method: str = "iqr",
         outlier_threshold: float | None = None,
         outlier_action: str = "cap",
+        exclude_columns: list[str] | None = None,
     ) -> None:
+        """Set up the three cleaners.
+
+        Args:
+            data: The dataset to clean. It is never modified.
+            missing_strategy: "median", "mean", "mode" or "drop".
+            duplicate_subset: Columns compared for repeats. None means all.
+            duplicate_keep: "first" or "last".
+            outlier_method: "iqr" or "zscore".
+            outlier_threshold: Cutoff above 0. None uses the method default.
+            outlier_action: "cap" or "remove".
+            exclude_columns: Columns that are never filled or treated as
+                outliers, such as ID columns.
+
+        Raises:
+            TypeError: If data is not a DataFrame.
+            ValueError: If a setting or column name is invalid.
+        """
         if not isinstance(data, pd.DataFrame):
             raise TypeError("Expected a pandas DataFrame.")
 
         initial_df = data.copy()
-        self._missing_handler = GridBlanks(initial_df, strategy=missing_strategy)
+        self._original = initial_df
+        self._missing_handler = GridBlanks(
+            initial_df, strategy=missing_strategy, exclude_columns=exclude_columns
+        )
         self._duplicate_handler = GridRepeats(
             initial_df, subset=duplicate_subset, keep=duplicate_keep
         )
@@ -37,6 +58,7 @@ class DokuCleaner:
             method=outlier_method,
             threshold=outlier_threshold,
             action=outlier_action,
+            exclude_columns=exclude_columns,
         )
         self._report: PuzzleReport | None = None
 
@@ -78,35 +100,35 @@ class DokuCleaner:
         Returns:
             pd.DataFrame: The cleaned data (a new DataFrame).
         """
-        # 1. Count all problems before cleaning
+        # count all problems before cleaning
         init_blanks, init_repeats, init_anomalies = self._count_all_problems(self._original)
         problems_found = init_blanks + init_repeats + init_anomalies
 
-        # 2. Step 1: Missing values
+        # Missing values
         blanks_before = self._count_blanks(self._missing_handler.detect())
         df_after_blanks = self._missing_handler.clean()
         blanks_after = self._count_blanks(self._missing_handler.detect())
         blanks_filled = max(0, blanks_before - blanks_after)
 
-        # 3. Step 2: Duplicate rows
+        # Duplicate rows
         self._duplicate_handler.set_data(df_after_blanks)
         repeats_before = self._count_repeats(self._duplicate_handler.detect())
         df_after_repeats = self._duplicate_handler.clean()
         repeats_after = self._count_repeats(self._duplicate_handler.detect())
         repeats_removed = max(0, repeats_before - repeats_after)
 
-        # 4. Step 3: Outliers / anomalies
+        # Outliers / anomalies
         self._outlier_handler.set_data(df_after_repeats)
         anomalies_before = self._count_anomalies(self._outlier_handler.detect())
         cleaned_df = self._outlier_handler.clean()
         anomalies_after = self._count_anomalies(self._outlier_handler.detect())
         misfits_fixed = max(0, anomalies_before - anomalies_after)
 
-        # 5. Count remaining problems across the final cleaned DataFrame
+        # count remaining problems across the final cleaned DataFrame
         left_blanks, left_repeats, left_anomalies = self._count_all_problems(cleaned_df)
         problems_left = left_blanks + left_repeats + left_anomalies
 
-        # 6. Populate the report
+        # populate the report
         self._report = PuzzleReport(
             blanks_filled=blanks_filled,
             repeats_removed=repeats_removed,
