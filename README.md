@@ -39,14 +39,8 @@ Raw data is rarely ready for analysis. It has empty cells, rows that appear twic
 
 ## Installation
 
-Sudokleanse is not on PyPI yet, so install it from the repository:
-
 ```bash
-git clone https://github.com/yangzie-debugged/Sudokleanse.git
-cd Sudokleanse
-python -m pip install -e .
-# optional: Excel and Parquet support
-python -m pip install -e ".[excel,parquet]"
+pip install sudokleanse
 ```
 
 This installs `pandas` and `numpy` too, and lets you `import sudokleanse` from any folder. It needs Python 3.9 or newer.
